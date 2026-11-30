@@ -41,8 +41,8 @@ bundles:
     nos.rive:
       x86_64-windows: 1.0
     nos.sync: 12.1
-    nos.sample.dxapp:
-      x86_64-windows: 1.2
+    nos.sample.vulkanapp:
+      x86_64-windows: 1.0
       type: sample
 
 - name: broadcast
@@ -64,6 +64,10 @@ bundles:
     nos.sys.lino: 2.0
     nos.cef:
       x86_64-windows: 1.2
+    # The DX app sample renders from a nos.track camera.
+    nos.sample.dxapp:
+      x86_64-windows: 2.0
+      type: sample
 
 - name: vs
   version: 0
@@ -85,9 +89,3 @@ bundles:
     zd.utilities: 2.0
     zd.xrtools: 2.0
     nos.sys.ffmpeg.deps: 7.1.0
-    nos.sample.vulkanapp:
-      x86_64-windows: 1.0
-      type: sample
-    nos.sample.dxappadvanced:
-      x86_64-windows: 1.0
-      type: sample

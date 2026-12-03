@@ -231,9 +231,13 @@ jobs:
         env:
           ARCHIVE_PATH: ${{ steps.archive.outputs.path }}
         run: |
-          $target = Join-Path $env:NOS_BUILD_DIR "Bundler" $env:BUILD_NUMBER
+          $builds = Join-Path $env:NOS_BUILD_DIR "Bundler"
+          $target = Join-Path $builds $env:BUILD_NUMBER
           New-Item -ItemType Directory -Force -Path $target
           Copy-Item $env:ARCHIVE_PATH $target
+          # Keep the newest 5 builds; older ones are on the GitHub release.
+          Get-ChildItem $builds -Directory | Sort-Object LastWriteTime -Descending |
+            Select-Object -Skip 5 | Remove-Item -Recurse -Force
         working-directory: ./bundler-${{ github.ref_name }}
       - name: Create Release
         shell: bash

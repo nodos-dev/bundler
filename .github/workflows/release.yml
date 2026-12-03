@@ -85,14 +85,19 @@ jobs:
           path: ./bundler-${{ github.ref_name }}
           fetch-depth: 01
       - name: Install Python Dependencies
-        shell: bash
-        run: pip install -r requirements.txt
+        # A venv in the job's checkout, so concurrent jobs never write one global site-packages.
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          if ($LASTEXITCODE -ne 0) { throw "python -m venv failed with exit code $LASTEXITCODE" }
+          $bin = Join-Path (Resolve-Path .venv) ($IsWindows ? 'Scripts' : 'bin')
+          & (Join-Path $bin python) -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw "pip install failed with exit code $LASTEXITCODE" }
+          $bin >> $env:GITHUB_PATH
         working-directory: ./bundler-${{ github.ref_name }}
       - name: Install Nosman
-        shell: bash
         # Use the latest published nosman so bundle builds exercise new releases.
-        run: cargo install nosman
-        working-directory: ./bundler-${{ github.ref_name }}
+        uses: nodos-dev/actions/install-nosman@main
       - name: Select Platforms
         id: platforms
         shell: bash
@@ -202,9 +207,7 @@ jobs:
           path: ./bundler-${{ github.ref_name }}
           fetch-depth: 01
       - name: Install Nosman
-        shell: bash
-        run: cargo install nosman
-        working-directory: ./bundler-${{ github.ref_name }}
+        uses: nodos-dev/actions/install-nosman@main
       - name: Download Release Notes
         uses: actions/download-artifact@v4
         with:
@@ -219,7 +222,7 @@ jobs:
           set -euo pipefail
           rm -rf Artifacts
           mkdir Artifacts
-          nosman bundle --bundle "$PACKAGE:$VERSION" --out "Artifacts/Nodos-$RELEASE_NAME" --archive --clean -y
+          "$SYSTEM_NOSMAN_PATH" bundle --bundle "$PACKAGE:$VERSION" --out "Artifacts/Nodos-$RELEASE_NAME" --archive --clean -y
           if [ "${{ runner.os }}" == "Windows" ]; then extension=zip; else extension=tar.gz; fi
           echo "path=Artifacts/Nodos-$RELEASE_NAME.$extension" >> $GITHUB_OUTPUT
         working-directory: ./bundler-${{ github.ref_name }}

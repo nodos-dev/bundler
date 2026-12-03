@@ -10,6 +10,7 @@ import re
 from collections import OrderedDict
 
 
+NOSMAN = os.environ.get("SYSTEM_NOSMAN_PATH", "nosman")
 WORKSPACE_FOLDER = "./workspace"
 ARTIFACTS_FOLDER = "./Artifacts/"
 
@@ -313,7 +314,7 @@ def ensure_workspace():
     if os.path.exists(f"{WORKSPACE_FOLDER}/.nosman/index"):
         return
     os.makedirs(WORKSPACE_FOLDER, exist_ok=True)
-    result = run(["nosman", "-w", WORKSPACE_FOLDER, "init", "--allow-nested"],
+    result = run([NOSMAN, "-w", WORKSPACE_FOLDER, "init", "--allow-nested"],
                  stdout=stdout, stderr=stderr, universal_newlines=True)
     if result.returncode != 0:
         logger.error(f"nosman init returned with {result.returncode}")
@@ -326,7 +327,7 @@ def list_store_releases(package_name):
         return _store_releases_cache[package_name]
     ensure_workspace()
     logger.info(f"Listing {package_name} releases on the store")
-    result = run(["nosman", "-w", WORKSPACE_FOLDER, "list", "--store", "-p", package_name],
+    result = run([NOSMAN, "-w", WORKSPACE_FOLDER, "list", "--store", "-p", package_name],
                  capture_output=True, text=True)
     if result.returncode != 0:
         logger.error(f"nosman list returned with {result.returncode}: {result.stderr}")
@@ -710,7 +711,7 @@ def publish_manifest(package_name, version, manifest_path, platform_arch : Platf
                      changelog=None):
     """Publishes one manifest as a bundle release. nosman refuses a real upload until the
     store client knows the Bundle type, so only a dry run gets through today."""
-    nosman_args = ["nosman", "-w", WORKSPACE_FOLDER, "publish",
+    nosman_args = [NOSMAN, "-w", WORKSPACE_FOLDER, "publish",
                    "--type", "bundle",
                    "--path", os.path.abspath(manifest_path),
                    "--name", package_name,
@@ -751,7 +752,7 @@ def read_store_bundle_members(package_name, version):
     for the platform it runs on. Call this only when a previous version really exists;
     a first publish has nothing to read and skips the call entirely."""
     ensure_workspace()
-    result = run(["nosman", "-w", WORKSPACE_FOLDER, "info", package_name, version],
+    result = run([NOSMAN, "-w", WORKSPACE_FOLDER, "info", package_name, version],
                  capture_output=True, text=True)
     if result.returncode != 0:
         logger.error(f"nosman info for {package_name} {version} returned with "
@@ -774,7 +775,7 @@ def previous_bundle_version(package_name, nodos_version, given_version):
     if given_version is not None:
         return given_version
     major, minor = get_nodos_version_major_minor(nodos_version)
-    result = run(["nosman", "-w", WORKSPACE_FOLDER, "info", package_name, f"{major}.{minor}"],
+    result = run([NOSMAN, "-w", WORKSPACE_FOLDER, "info", package_name, f"{major}.{minor}"],
                  capture_output=True, text=True)
     if result.returncode != 0:
         logger.error(f"nosman info for {package_name} on the {major}.{minor} line "

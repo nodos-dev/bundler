@@ -19,13 +19,13 @@ bundles:
   bundled_packages:
     nos.sys.shaderc: 2.2
     nos.sys.vulkan: 8.3
-    nos.audio: 1.3
+    nos.audio: 1.4
     nos.sys.settings: 3.0
     nos.filters: 3.0
     nos.math: 2.0
     nos.utilities: 4.0
     nos.filesystem: 1.1
-    nos.mediaio: 4.1
+    nos.mediaio: 4.2
     nos.flow: 1.1
     nos.compositing: 1.0
     nos.imageprocessing: 1.0

@@ -18,7 +18,7 @@ bundles:
   - minimal
   bundled_packages:
     nos.sys.shaderc: 2.2
-    nos.sys.vulkan: 8.3
+    nos.sys.vulkan: 8.4
     nos.audio: 1.4
     nos.sys.settings: 3.0
     nos.filters: 3.0

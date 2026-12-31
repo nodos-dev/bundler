@@ -21,7 +21,7 @@ bundles:
     nos.sys.vulkan: 8.4
     nos.audio: 1.4
     nos.sys.settings: 3.0
-    nos.filters: 3.0
+    nos.filters: 3.1
     nos.math: 2.0
     nos.utilities: 4.0
     nos.filesystem: 1.1
